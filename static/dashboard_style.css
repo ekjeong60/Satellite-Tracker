@@ -1,0 +1,120 @@
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.topbar h1 {
+  margin: 5px 0;
+  font-size: 42px;
+}
+
+.topbar input {
+  width: 330px;
+  padding: 15px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin: 30px 0;
+}
+
+.card,
+.panel,
+.earth-box {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+}
+
+.card {
+  padding: 25px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.card strong {
+  display: block;
+  margin-top: 10px;
+  color: #0f172a;
+  font-size: 30px;
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 25px;
+}
+
+.panel {
+  padding: 25px;
+}
+
+.green {
+  color: #16a34a;
+  font-weight: bold;
+}
+
+.earth-box {
+  min-height: 420px;
+  overflow: hidden;
+}
+
+#globe {
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+}
+
+.search-system {
+  position: relative;
+  width: 440px;
+}
+
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-bar button {
+  padding: 12px 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: white;
+  color: #1e293b;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.search-bar button:hover {
+  background: #f3f4f6;
+}
+
+#suggestions {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  width: 330px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.12);
+  z-index: 10;
+}
+
+.suggestion-item {
+  padding: 10px;
+  color: black;
+  cursor: pointer;
+}
+
+.suggestion-item:hover {
+  background: #f3f4f6;
+}

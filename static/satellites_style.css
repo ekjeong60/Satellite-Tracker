@@ -1,0 +1,180 @@
+.all-satellites {
+  padding: 40px;
+}
+
+.satellites-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.title h1 {
+  margin: 5px 0 0;
+}
+
+.section-label {
+  margin: 0;
+  color: #0066ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+#satellite-search {
+  width: 340px;
+  padding: 13px 16px;
+
+  color: #0b1f3a;
+  background: #ffffff;
+  border: 1px solid #d6deea;
+
+  border-radius: 8px;
+  outline: none;
+}
+
+#satellite-search::placeholder {
+  color: #64748b;
+}
+
+#satellite-search:focus {
+  border-color: #0066ff;
+}
+
+.satellite-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(230px, 1fr)
+  );
+  gap: 16px;
+}
+
+.satellite-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  padding: 20px;
+  color: #0b1f3a;
+  text-align: center;
+  font: inherit;
+  font-weight: 600;
+  background: #ffffff;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.satellite-name {
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.satellite-card:hover {
+  color: #0066ff;
+  background: #f8fbff;
+  border-color: #9fc3f9;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+}
+
+.satellite-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.satellite-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: none;
+  place-items: center;
+  padding: 20px;
+
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(5px);
+}
+
+.satellite-modal.open {
+  display: grid;
+}
+
+.modal-content {
+  position: relative;
+  width: min(100%, 650px);
+  padding: 32px;
+
+  color: #0b1f3a;
+  background: #ffffff;
+  border: 1px solid #dce3ed;
+  border-radius: 14px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+
+  color: #64748b;
+  font-size: 30px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: #0b1f3a;
+}
+
+.satellite-details {
+  margin-top: 24px;
+}
+
+.satellite-details div {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px solid #dce3ed;
+}
+
+.satellite-details span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.satellite-details strong {
+  color: #0b1f3a;
+  overflow-wrap: anywhere;
+}
+
+.modal-open {
+  overflow: hidden;
+}
+
+.no-satellites {
+  color: #64748b;
+}
+
+@media (max-width: 700px) {
+  .satellites-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  #satellite-search {
+    width: 100%;
+  }
+}

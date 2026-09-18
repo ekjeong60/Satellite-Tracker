@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='dashboard_style.css') }}" rel="stylesheet">
+  <link href="https://fonts.google.com/" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satellite Tracker</title>
+</head>
+<body>
+  <aside class="sidebar">
+    <h2>SATELLITE<br>TRACKER</h2>
+
+    <nav>
+      <a href="{{ url_for('home') }}"class="{{ 'active' if request.endpoint == 'home' else '' }}">Dashboard</a>
+      <a href="{{ url_for('get_all_satellites')}}" class="{{ 'active' if request.endpoint == 'get_all_satellites' else '' }}">Satellites</a>
+      <a href="{{ url_for('load_live_map') }}" class="{{ 'active' if request.endpoint == 'load_live_map' else '' }}">Live Map</a>
+    </nav>
+  </aside>
+
+  <main class="page-content dashboard">
+    <header class="topbar">
+      <div>
+        <p>Welcome Back</p>
+        <h1>SATELLITE TRACKER</h1>
+        <span>Track the satellite of your choice</span>
+      </div>
+      <div class="search-system">
+        <div class="search-bar">
+          <input id="satellite-input" type="text" placeholder="Search satellite" autocomplete="off">
+          <button onclick="searchSatellite()">Search</button>
+            <div id="suggestions"></div>
+        </div>
+      </div>
+    </header>
+    <!--Dashboard-->
+<section class="stats">
+  <div class="card">
+    Satellites Tracked
+    <strong id="satellites-tracked">--</strong>
+  </div>
+
+  <div class="card">
+    In Orbit
+    <strong id="satellites-in-orbit">--</strong>
+  </div>
+
+  <div class="card">
+    Signals Received
+    <strong id="signals-received">--</strong>
+  </div>
+
+<div class="card">
+  Next Data Refresh
+  <strong id="next-refresh" data-seconds="{{ seconds_remaining }}">--</strong>
+</div>
+</section>
+
+<!-- Selected satellite and globe -->
+<section class="main-grid">
+  <div class="panel">
+    <h3 id="selected-name">Select Satellite</h3>
+
+    <p>
+      Status:
+      <span id="selected-status">--</span>
+    </p>
+
+    <p>
+      Altitude:
+      <span id="selected-altitude">--</span>
+    </p>
+
+    <p>
+      Latitude:
+      <span id="selected-latitude">--</span>
+    </p>
+
+    <p>
+      Longitude:
+      <span id="selected-longitude">--</span>
+    </p>
+
+    <p>
+      NORAD ID:
+      <span id="selected-norad">--</span>
+    </p>
+  </div>
+</section>
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

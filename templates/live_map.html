@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='live_map.css') }}" rel="stylesheet">
+  <link href="https://fonts.google.com/" rel="stylesheet">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Map</title>
+</head>
+<body>
+  <aside class="sidebar">
+    <h2>SATELLITE<br>TRACKER</h2>
+
+    <nav>
+      <a href="{{ url_for('home') }}"class="{{ 'active' if request.endpoint == 'home' else '' }}">Dashboard</a>
+      <a href="{{ url_for('get_all_satellites')}}" class="{{ 'active' if request.endpoint == 'get_all_satellites' else '' }}">Satellites</a>
+      <a href="{{ url_for('load_live_map') }}" class="{{ 'active' if request.endpoint == 'load_live_map' else '' }}">Live Map</a>
+    </nav>
+  </aside>
+  <main class="live-map-page content">
+    <header class="map-header">
+      <div>
+        <h1>LIVE SATELLITE GLOBE</h1>
+      </div>
+
+      <div class="satellite-search-wrap">
+        <label for="map-search">
+          Find a satellite
+        </label>
+
+        <div class="search-control">
+          <input
+            id="map-search"
+            type="search"
+            placeholder="Search by name or NORAD ID"
+            autocomplete="off"
+          >
+
+          <button id="map-search-button" type="button">
+            Search
+          </button>
+        </div>
+
+        <div
+          id="map-search-results"
+          class="search-results"
+          hidden
+        ></div>
+      </div>
+    </header>
+
+    <section class="map-layout">
+      <div class="map-panel">
+        <div
+          id="satellite-map"
+          aria-label="Interactive 3D globe showing active satellites"
+        ></div>
+      </div>
+
+      <aside class="map-side-panel">
+        <section
+          id="selected-satellite"
+          class="selected-card"
+          aria-live="polite"
+        >
+          <p class="section-label">SELECTED SATELLITE</p>
+          <h2 id="selected-name">Click a satellite</h2>
+          <dl class="satellite-data">
+            <div>
+              <dt>NORAD ID</dt>
+              <dd id="selected-norad">—</dd>
+            </div>
+
+            <div>
+              <dt>Latitude</dt>
+              <dd id="selected-latitude">—</dd>
+            </div>
+
+            <div>
+              <dt>Longitude</dt>
+              <dd id="selected-longitude">—</dd>
+            </div>
+
+            <div>
+              <dt>Altitude</dt>
+              <dd id="selected-altitude">—</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <!-- 3D globe library -->
+  <script src="https://unpkg.com/globe.gl@2.45.0/dist/globe.gl.min.js"></script>
+
+  <!-- globe functionality -->
+  <script src="{{ url_for('static', filename='live_map.js') }}"></script>
+</body>
+</html>

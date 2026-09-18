@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='satellites_style.css') }}" rel="stylesheet">
+  <link href="https://fonts.google.com/" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satellites</title>
+</head>
+<body>
+  <aside class="sidebar">
+    <h2>SATELLITE<br>TRACKER</h2>
+
+    <nav>
+      <a href="{{ url_for('home') }}"class="{{ 'active' if request.endpoint == 'home' else '' }}">Dashboard</a>
+      <a href="{{ url_for('get_all_satellites')}}" class="{{ 'active' if request.endpoint == 'get_all_satellites' else '' }}">Satellites</a>
+      <a href="{{ url_for('load_live_map') }}" class="{{ 'active' if request.endpoint == 'load_live_map' else '' }}">Live Map</a>
+    </nav>
+  </aside>
+  <main class="all-satellites content">
+    <header class="satellites-header">
+      <div class="title">
+        <h1>ALL SATELLITES</h1>
+      </div>
+      <input id="satellite-search" type="search" placeholder="Search" aria-label="Search satellites">
+    </header>
+    <section id="satellite-grid" class="satellite-grid">
+      {% for satellite in satellites %}
+        <button
+          class="satellite-card"
+          type="button"
+          data-name="{{ satellite.name }}"
+          data-norad="{{ satellite.satellite_number }}"
+          data-latitude="{{ satellite.latitude }}"
+          data-longitude="{{ satellite.longitude }}"
+          data-altitude="{{ satellite.altitude_km }}"
+        >
+          <span class="satellite-name">
+            {{ satellite.name }}
+          </span>
+
+      </button>
+      {% else %}
+        <p class="no-satellites">
+          No satellites were found.
+        </p>
+      {% endfor %}
+    </section>
+    <p id="loading-message" hidden>
+      Loading more satellites...
+    </p>
+    <p id="end-message" hidden>
+      All satellites have been loaded.
+    </p>
+  </main>
+
+  <div
+    id="satellite-modal"
+    class="satellite-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-name"
+  >
+    <div class="modal-content">
+      <button
+        id="modal-close"
+        class="modal-close"
+        type="button"
+        aria-label="Close satellite information"
+      >
+        &times;
+      </button>
+
+      <p class="section-label">SATELLITE INFORMATION</p>
+      <h2 id="modal-name"></h2>
+
+      <div class="satellite-details">
+        <div>
+          <span>NORAD ID</span>
+          <strong id="modal-norad"></strong>
+        </div>
+        <div>
+          <span>Latitude</span>
+          <strong id="modal-latitude"></strong>
+        </div>
+
+        <div>
+          <span>Longitude</span>
+          <strong id="modal-longitude"></strong>
+        </div>
+
+        <div>
+          <span>Altitude</span>
+          <strong id="modal-altitude"></strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--script for cards-->
+  <script>
+    const satelliteGrid = document.getElementById("satellite-grid");
+    const modal = document.getElementById("satellite-modal");
+    const modalName = document.getElementById("modal-name");
+    const modalNorad = document.getElementById("modal-norad");
+    const modalLatitude = document.getElementById("modal-latitude");
+    const modalLongitude = document.getElementById("modal-longitude");
+    const modalAltitude = document.getElementById("modal-altitude");
+    const searchInput = document.getElementById("satellite-search");
+
+
+    satelliteGrid.addEventListener("click", (event) => {
+    const card = event.target.closest(".satellite-card");
+
+    if (!card) {
+      return;
+    }
+    
+    const latitude = Number(card.dataset.latitude);
+    const longitude = Number(card.dataset.longitude);
+    const altitude = Number(card.dataset.altitude);
+
+    modalName.textContent = card.dataset.name || "Unknown satellite";
+    modalNorad.textContent = card.dataset.norad || "Unavailable";
+
+    modalLatitude.textContent =
+      Number.isFinite(latitude)
+        ? `${latitude.toFixed(4)}°`
+        : "Unavailable";
+
+    modalLongitude.textContent =
+      Number.isFinite(longitude)
+        ? `${longitude.toFixed(4)}°`
+        : "Unavailable";
+
+    modalAltitude.textContent =
+      Number.isFinite(altitude)
+        ? `${altitude.toFixed(2)} km`
+        : "Unavailable";
+
+    modal.classList.add("open");
+    document.body.classList.add("modal-open");
+  });
+
+    function closeModal() {
+      modal.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    }
+
+    document
+      .getElementById("modal-close")
+      .addEventListener("click", closeModal);
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeModal();
+      }
+    });
+
+    searchInput.addEventListener("input", () => {
+      const searchTerm = searchInput.value.trim().toLowerCase();
+
+      document.querySelectorAll(".satellite-card").forEach((card) => {
+        const name = card.dataset.name.toLowerCase();
+        card.hidden = !name.includes(searchTerm);
+      });
+    });
+  </script>
+
+  <!--script for scrolling-->
+  <script>
+  const loadingMessage = document.getElementById("loading-message");
+  const endMessage = document.getElementById("end-message");
+  
+  let offset = 15;
+  let isLoading = false;
+  let hasMore = true;
+
+  function createSatelliteCard(satellite) {
+    const card = document.createElement("button");
+    card.className = "satellite-card";
+    card.type = "button";
+
+    card.dataset.name = satellite.name;
+    card.dataset.norad = satellite.satellite_number;
+    card.dataset.latitude = satellite.latitude;
+    card.dataset.longitude = satellite.longitude;
+    card.dataset.altitude = satellite.altitude_km;
+
+    const name = document.createElement("span");
+    name.className = "satellite-name";
+    name.textContent = satellite.name;
+    card.appendChild(name);
+    return card;
+  }
+
+  async function loadMoreSatellites() {
+    if (isLoading || !hasMore) {
+      return;
+    }
+
+    isLoading = true;
+    loadingMessage.hidden = false;
+
+    try {
+      const response = await fetch(
+        `/satellites/extend?offset=${offset}`
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          `Request failed with status ${response.status}`
+        );
+      }
+
+      const result = await response.json();
+
+      result.satellites.forEach((satellite) => {
+        const card = createSatelliteCard(satellite);
+        satelliteGrid.appendChild(card);
+      });
+
+      offset += result.satellites.length;
+      hasMore = result.has_more;
+
+      if (!hasMore) {
+        endMessage.hidden = false;
+      }
+    } catch (error) {
+      console.error(
+        "Could not load more satellites:",
+        error
+      );
+    } finally {
+      isLoading = false;
+      loadingMessage.hidden = true;
+    }
+    if (hasMore && document.documentElement.scrollHeight <= window.innerHeight) {
+      setTimeout(loadMoreSatellites, 100);
+    }
+  }
+  function checkScrollPosition() {
+    if (isLoading || !hasMore) {
+      return;
+    }
+
+    const distanceFromBottom =
+      document.documentElement.scrollHeight -
+      (window.scrollY + window.innerHeight);
+
+    if (distanceFromBottom < 400) {
+      loadMoreSatellites();
+    }
+  }
+
+  window.addEventListener("scroll", checkScrollPosition);
+  window.addEventListener("load", checkScrollPosition);
+</script>
+
+</body>
+</html>
