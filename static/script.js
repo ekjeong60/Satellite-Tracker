@@ -155,7 +155,12 @@ async function getSuggestions() {
     suggestionsBox.appendChild(option);
   }
 }
-document.getElementById("satellite-input").addEventListener("input", getSuggestions);
+let searchTimeout;
+
+document.getElementById("satellite-input").addEventListener("input", () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(getSuggestions, 300);
+    });
 document.getElementById("satellite-input").addEventListener("keydown", function(event) {
     if (event.key === "Enter") {
         searchSatellite();

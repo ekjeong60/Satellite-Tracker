@@ -31,7 +31,7 @@
           class="satellite-card"
           type="button"
           data-name="{{ satellite.name }}"
-          data-norad="{{ satellite.satellite_number }}"
+          data-norad="{{ satellite.norad_id }}"
           data-latitude="{{ satellite.latitude }}"
           data-longitude="{{ satellite.longitude }}"
           data-altitude="{{ satellite.altitude_km }}"
@@ -189,7 +189,7 @@
     card.type = "button";
 
     card.dataset.name = satellite.name;
-    card.dataset.norad = satellite.satellite_number;
+    card.dataset.norad = satellite.norad_id;
     card.dataset.latitude = satellite.latitude;
     card.dataset.longitude = satellite.longitude;
     card.dataset.altitude = satellite.altitude_km;

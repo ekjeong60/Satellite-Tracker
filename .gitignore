@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+satellite_cache.json
+cross_point.py
+.venv/
+venv/
