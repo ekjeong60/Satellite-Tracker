@@ -1,15 +1,12 @@
 import requests
-#import math
 from datetime import datetime, timezone, timedelta
-#import pandas
-#no more json cache
-#import json
-#import os
 #spg4
 from skyfield.api import EarthSatellite, load
 #mongodb connection
-from database import satellites_collection 
+from database import satellites_collection, refresh_collection
 import re
+#new data format(TLE --> OMM)
+from pymongo import UpdateOne
 
 #ISS data need there 
 
@@ -28,89 +25,80 @@ def load_satellites(offset=0, limit=0):
       "_id": 0,
       "name": 1,
       "norad_id": 1,
-      "line1": 1,
-      "line2": 1
-    }).sort("norad_id", 1)
-  if offset:
-    satellites = satellites.skip(offset)
-  if limit:
-    satellites = satellites.limit(limit)
+      "omm": 1,
+    }).sort("norad_id", 1).skip(offset).limit(limit)
   return list(satellites)
 
-#
+
 def get_current_active_satellites(offset=0, limit=0):
-  satellite = satellites_collection.find_one({}, {"_id": 0, "updated_at": 1})
-  if satellite:
-    updated_at = satellite["updated_at"]
-    data_age = datetime.now(timezone.utc) - updated_at
-     # if it hasn't been 2 hours, use cahce, else load new data from celestrak
+  # Check last successful database refresh
+  refresh = refresh_collection.find_one(
+    {"_id": "active_satellites"}
+  )
+  if refresh:
+    data_age = datetime.now(timezone.utc) - refresh["updated_at"]
     if data_age < CACHE_TIME:
       print("Using satellite data from MongoDB")
       return load_satellites(offset, limit)
-  # This must be outside the database freshness check
+  # Request OMM data in JSON format
   params = {
     "GROUP": "active",
-    "FORMAT": "TLE"
+    "FORMAT": "JSON"
   }
+  try:
+    response = requests.get(CELESTRAK_URL, params=params, timeout=60)
+    response.raise_for_status()
+    # Convert JSON response into Python dictionaries
+    satellites = response.json()
 
-  response = requests.get(
-    CELESTRAK_URL,
-    params=params,
-    timeout=30
-  )
-
-  if response.status_code != 200:
+  except requests.RequestException:
     existing_data = load_satellites(offset, limit)
     if existing_data:
-      print(
-          "CelesTrak unavailable. "
-          "Using existing MongoDB data."
-        )
+      print("CelesTrak unavailable. Using MongoDB data.")
       return existing_data
-    raise Exception(
-      f"CelesTrak request failed: "
-      f"{response.status_code}")
+    raise
 
-  save_satellites_to_database(response.text)
-  print("Fetched fresh data and saved it to MongoDB")
+  save_satellites_to_database(satellites)
 
   return load_satellites(offset, limit)
 
-#use to save to mongodb
-def parse_tle(tle):
-  line_data = [line.strip() for line in tle.split("\n") if line.strip()]
-  satellites = []
-  #a satellite is every 3 lines so make dictorany of dictionary and add it to the satellites list
-  for i in range(0, len(line_data), 3):
-    sat = {line_data[i]: {
-      "line1": line_data[i + 1],
-      "line2": line_data[i + 2],
-    }}
-    satellites.append(sat)
-  return satellites
-
-#save into mongodb
-def save_satellites_to_database(tle_text):
-  satellites = parse_tle(tle_text)
+# Save OMM satellite data into MongoDB
+def save_satellites_to_database(satellites):
+  operations = []
   updated_at = datetime.now(timezone.utc)
+  if not isinstance(satellites, list) or not satellites:
+    raise ValueError("Invalid satellite data")
   for satellite in satellites:
-    name = list(satellite.keys())[0]
-    line1 = satellite[name]["line1"]
-    line2 = satellite[name]["line2"]
     satellite_document = {
-      "name": name,
-      "norad_id": int(line2[2:7]),
-      "line1": line1,
-      "line2": line2,
-      "updated_at": updated_at} # for the cache_update
-    satellites_collection.update_one(
-          {"norad_id":satellite_document["norad_id"]},
-          {"$set": satellite_document},
-          upsert=True)
-  print("Satellite data saved to MongoDB")
+      "name": satellite["OBJECT_NAME"],
+      "norad_id": int(satellite["NORAD_CAT_ID"]),
+      "omm": satellite,
+      "updated_at": updated_at}
+    # Prepare database update or insertion
+    operations.append(
+      UpdateOne({"norad_id": satellite_document["norad_id"]}, {"$set": satellite_document}, upsert=True))
+  # Execute database operations in batches
+  result = satellites_collection.bulk_write(operations, ordered=False)
+  # Record successful refresh after writes complete
+  refresh_collection.update_one(
+    {"_id": "active_satellites"},
+    {"$set": {"updated_at": updated_at}},
+    upsert=True
+  )
+  print("Received:", len(satellites))
+  print("Inserted:", result.upserted_count)
+  print("Updated:", result.modified_count)
 
 
 def search_satellite(sat_name, limit=5):
+  # NORAD ID
+  if sat_name.isascii() and sat_name.isdecimal() and len(sat_name) <= 9:
+    satellite = get_satellite_by_id(sat_name)
+
+    if satellite is not None:
+      return [satellite]
+
+  #by name search
   return list(satellites_collection.find(
     {
       "name": {
@@ -122,42 +110,41 @@ def search_satellite(sat_name, limit=5):
       "_id": 0,
       "name": 1,
       "norad_id": 1,
-      "line1": 1,
-      "line2": 1
+      "omm": 1
       }).limit(limit))
 
 def get_lat_lon_alt(satellite_data):
-  satellite = EarthSatellite(
-    satellite_data["line1"],
-    satellite_data["line2"],
-    satellite_data["name"],
-    timescale)
+  # Initialize satellite using OMM orbital data
+  satellite = EarthSatellite.from_omm(timescale,satellite_data["omm"])
 
   current_time = timescale.now()
   geocentric = satellite.at(current_time)
   subpoint = geocentric.subpoint()
 
   return {
-      "latitude": subpoint.latitude.degrees,
-      "longitude": subpoint.longitude.degrees,
-      "altitude_km": subpoint.elevation.km
+    "latitude": subpoint.latitude.degrees,
+    "longitude": subpoint.longitude.degrees,
+    "altitude_km": subpoint.elevation.km
   }
 
 
 #time for next data refreh
 def get_seconds_until_refresh():
-  satellite = satellites_collection.find_one({}, {"_id": 0, "updated_at": 1})
-  if not satellite:
-      return 0
-  updated_at = satellite["updated_at"]
-  data_age = (
-      datetime.now(timezone.utc) - updated_at
-  )
-  seconds_remaining = CACHE_TIME.total_seconds() - data_age.total_seconds()
-  return max(0, int(seconds_remaining))
+  refresh = refresh_collection.find_one({"_id": "active_satellites"})
+  if not refresh:
+    return 0
+  data_age = datetime.now(timezone.utc) - refresh["updated_at"]
+  return max(0,int((CACHE_TIME - data_age).total_seconds()))
 
 def get_satellite_by_id(norad_id):
-  return satellites_collection.find_one({"norad_id": norad_id}, {"_id": 0})
+  return satellites_collection.find_one(
+    {"norad_id": int(norad_id)},
+    {
+      "_id": 0,
+      "name": 1,
+      "norad_id": 1,
+      "omm": 1
+    })
 
 
 #these are for manual eci --> ecef manual coordinate calculation not needed anymore

@@ -16,7 +16,12 @@ utc_options = CodecOptions(
 )
 
 satellites_collection = database.get_collection(
-    "satellites",
+    "satellites_omm",
+    codec_options=utc_options
+)
+
+refresh_collection = database.get_collection(
+    "refresh_metadata",
     codec_options=utc_options
 )
 #make lookup by norad for faster retrieval

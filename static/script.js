@@ -189,7 +189,7 @@ function updateRefreshCountdown() {
     `${String(seconds).padStart(2, "0")}s`;
 
   if (secondsRemaining <= 0) {
-    location.reload();
+    refreshElement.textContent = "Refresh pending";
     return;
   }
 
