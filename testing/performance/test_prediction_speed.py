@@ -1,86 +1,131 @@
 import numpy as np
+
 from time import perf_counter
+from statistics import median
 from skyfield.api import wgs84
-from cross_point import pass_through_point, calculate_distance
+
+from cross_point import (
+    pass_through_point,
+    calculate_distance
+)
 
 
 def test_prediction_performance(orbit):
 
-  # Generate 30-second timestamps for one hour
-  coarse_times = orbit.start + np.arange(
-    0, 3601, 30
-  ) / 86400
+    repetitions = 5
 
-  # Start optimized algorithm timer
-  start = perf_counter()
+    optimized_times = []
+    brute_force_times = []
 
-  optimized_results = pass_through_point(
-    orbit.doc,
-    orbit.lat,
-    orbit.lon,
-    coarse_times,
-    orbit.point,
-    radius_km=25,
-    minimum_elevation=10,
-    step_seconds=30
-  )
+    # Generate 30-second timestamps
+    coarse_times = orbit.start + np.arange(
+        0, 3601, 30
+    ) / 86400
 
-  optimized_time = perf_counter() - start
+    # Generate 1-second timestamps
+    fine_times = orbit.start + np.arange(
+        0, 3600, 1
+    ) / 86400
 
-  # Start brute-force algorithm timer
-  start = perf_counter()
+    for _ in range(repetitions):
 
-  # Calculate every second for one hour
-  times = orbit.start + np.arange(3600) / 86400
+        # Optimized algorithm
+        start = perf_counter()
 
-  positions = orbit.sat.at(times)
+        optimized_results = pass_through_point(
+            orbit.doc,
+            orbit.lat,
+            orbit.lon,
+            coarse_times,
+            orbit.point,
+            radius_km=25,
+            minimum_elevation=10,
+            step_seconds=30
+        )
 
-  latitudes, longitudes = wgs84.latlon_of(positions)
+        optimized_times.append(
+            perf_counter() - start
+        )
 
-  distances = calculate_distance(
-    orbit.lat,
-    orbit.lon,
-    latitudes.degrees,
-    longitudes.degrees
-  )
+        # Brute-force algorithm
+        start = perf_counter()
 
-  # Calculate elevation at every timestamp
-  topocentric = (orbit.sat - orbit.point).at(times)
+        positions = orbit.sat.at(fine_times)
 
-  elevation, _, _ = topocentric.altaz()
+        latitudes, longitudes = wgs84.latlon_of(
+            positions
+        )
 
-  # Check both crossing conditions
-  valid = (
-    (distances <= 25) &
-    (elevation.degrees >= 10)
-  )
+        distances = calculate_distance(
+            orbit.lat,
+            orbit.lon,
+            latitudes.degrees,
+            longitudes.degrees
+        )
 
-  # Find beginning and ending of each crossing
-  starts = np.flatnonzero(
-    valid & ~np.r_[False, valid[:-1]]
-  )
+        # Calculate elevation every second
+        topocentric = (
+            orbit.sat - orbit.point
+        ).at(fine_times)
 
-  ends = np.flatnonzero(
-    valid & ~np.r_[valid[1:], False]
-  )
+        elevation, _, _ = topocentric.altaz()
 
-  brute_force_results = [
-    (times[i].utc_iso(), times[j].utc_iso())
-    for i, j in zip(starts, ends)
-  ]
+        # Check crossing conditions
+        valid = (
+            (distances <= 25) &
+            (elevation.degrees >= 10)
+        )
 
-  brute_force_time = perf_counter() - start
+        # Identify crossing boundaries
+        starts = np.flatnonzero(
+            valid & ~np.r_[False, valid[:-1]]
+        )
 
-  # Display performance measurements
-  print(f"\nOptimized time: {optimized_time:.6f} seconds")
-  print(f"Brute-force time: {brute_force_time:.6f} seconds")
-  print(f"Speedup: {brute_force_time / optimized_time:.2f}x")
+        ends = np.flatnonzero(
+            valid & ~np.r_[valid[1:], False]
+        )
 
-  # Verify that both algorithms detected the same crossings
-  optimized_windows = [
-    (crossing["entry_time"], crossing["exit_time"])
-    for crossing in optimized_results
-  ]
+        brute_force_results = [
+            (
+                fine_times[i].utc_iso(),
+                fine_times[j].utc_iso()
+            )
+            for i, j in zip(starts, ends)
+        ]
 
-  assert len(brute_force_results) > 0
-  assert optimized_windows == brute_force_results
+        brute_force_times.append(
+            perf_counter() - start
+        )
+
+        # Compare crossing intervals
+        optimized_windows = [
+            (
+                crossing["entry_time"],
+                crossing["exit_time"]
+            )
+            for crossing in optimized_results
+        ]
+
+        assert len(brute_force_results) > 0
+
+        assert optimized_windows == brute_force_results
+
+    optimized_time = median(optimized_times)
+    brute_force_time = median(brute_force_times)
+
+    speedup = brute_force_time / optimized_time
+
+    improvement = (
+        (brute_force_time - optimized_time)
+        / brute_force_time
+    ) * 100
+
+    print("\nALGORITHM PERFORMANCE")
+    print("=" * 50)
+
+    print(f"Trials: {repetitions}")
+    print(f"Optimized: {optimized_time:.6f} seconds")
+    print(f"Brute Force: {brute_force_time:.6f} seconds")
+    print(f"Speedup: {speedup:.2f}x")
+    print(f"Execution time reduction: {improvement:.2f}%")
+    print("Crossing intervals match successfully")

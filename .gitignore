@@ -1,7 +1,31 @@
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Python cache
 __pycache__/
-*.pyc
-satellite_cache.json
-cross_point.py
+*.py[cod]
+
+# Virtual environments
 .venv/
 venv/
+env/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*.tmp
+satellite_cache.json
+
+# Operating system files
+.DS_Store
+Thumbs.db

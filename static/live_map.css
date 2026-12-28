@@ -305,6 +305,464 @@
   background-color: #9aabbe;
 }
 
+/* Map mode selection */
+
+.map-mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.mode-button {
+  padding: 12px 24px;
+  background-color: #ffffff;
+  color: #45658e;
+  border: 1px solid #d4deeb;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mode-button:hover {
+  background-color: #e9f1ff;
+  color: #1473e6;
+}
+
+.mode-button.active {
+  background-color: #1473e6;
+  color: white;
+  border-color: #1473e6;
+}
+
+.selected-card[hidden] {
+  display: none;
+}
+
+/* ==================================
+   LOCATION MODE SELECTION
+================================== */
+
+.location-mode-tabs {
+  display: flex;
+  background-color: #eef2f7;
+  border-radius: 9px;
+  padding: 4px;
+  margin-top: 20px;
+  gap: 4px;
+}
+
+.location-mode-button {
+  flex: 1;
+  padding: 10px 6px;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.location-mode-button:hover {
+  color: #1473e6;
+}
+
+.location-mode-button.active {
+  background-color: #ffffff;
+  color: #1473e6;
+  box-shadow: 0 2px 5px rgba(7, 27, 58, 0.1);
+}
+
+/* Hide inactive location panel */
+
+.crossing-inputs[hidden] {
+  display: none;
+}
+
+/* Location selection instructions */
+
+.location-hint {
+  font-size: 12px;
+  color: #718096;
+  text-align: center;
+  line-height: 1.5;
+  margin-top: 15px;
+}
+
+/* Address search button */
+
+#address-search-button {
+  padding: 12px;
+  background-color: #1473e6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#address-search-button:hover {
+  background-color: #0d5fc2;
+}
+
+/* Crossing prediction inputs */
+
+.crossing-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.crossing-inputs label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #45658e;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.crossing-inputs input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d4deeb;
+  border-radius: 8px;
+  background-color: #f4f7fb;
+  color: #071b3a;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.crossing-inputs input:focus {
+  outline: none;
+  border-color: #1473e6;
+  box-shadow: 0 0 0 3px rgba(20, 115, 230, 0.1);
+}
+
+/* Selected geographic location marker */
+
+.location-marker {
+  width: 14px;
+  height: 14px;
+  background-color: #ef4444;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+  pointer-events: none;
+}
+
+
+/* Manual location selection */
+
+#set-location-button {
+  padding: 12px;
+  background-color: #1473e6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+#set-location-button:hover {
+  background-color: #0d5fc2;
+}
+
+#location-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Address search results */
+
+#address-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 13px;
+  color: #45658e;
+}
+
+.address-result {
+  padding: 12px;
+  border: 1px solid #d4deeb;
+  border-radius: 6px;
+  background-color: #f4f7fb;
+  color: #071b3a;
+  text-align: left;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.address-result:hover {
+  background-color: #e9f1ff;
+  border-color: #1473e6;
+}
+
+#address-search-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Geographic map attribution */
+
+#map-attribution {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #071b3a;
+}
+
+#map-attribution a {
+  color: #1473e6;
+  text-decoration: none;
+}
+
+#map-attribution[hidden] {
+  display: none;
+}
+
+
+/* ==================================
+   PREDICTION SETTINGS
+================================== */
+
+.crossing-inputs select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d4deeb;
+  border-radius: 8px;
+  background-color: #f4f7fb;
+  color: #071b3a;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.crossing-inputs select:focus {
+  outline: none;
+  border-color: #1473e6;
+  box-shadow: 0 0 0 3px rgba(20, 115, 230, 0.1);
+}
+
+#norad-container {
+  margin-top: 0;
+}
+
+/* Prediction button */
+
+#predict-button {
+  margin-top: 12px;
+  padding: 14px;
+  background-color: #1473e6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#predict-button:hover {
+  background-color: #0d5fc2;
+}
+
+#predict-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Prediction status */
+
+#prediction-status {
+  font-size: 13px;
+  color: #45658e;
+  margin: 0;
+}
+
+/* Scrollable sidebar */
+
+.map-side-panel {
+  max-height: 650px;
+  overflow-y: auto;
+}
+
+/* ==================================
+   COORDINATE INPUT LAYOUT
+================================== */
+
+.coordinate-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.coordinate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.coordinate-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px;
+  font-size: 13px;
+}
+
+/* Separate location and prediction settings */
+
+.prediction-settings {
+  border-top: 1px solid #dce4ef;
+  padding-top: 20px;
+  margin-top: 20px;
+}
+
+.prediction-settings .section-label {
+  margin-bottom: 5px;
+}
+
+/* ==================================
+   PREDICTION RESULTS SIDEBAR
+================================== */
+
+#prediction-settings-panel[hidden],
+#prediction-results-panel[hidden] {
+  display: none;
+}
+
+/* Back to search button */
+
+#back-search-button {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 24px;
+  background-color: #e9f1ff;
+  color: #1473e6;
+  border: 1px solid #d4deeb;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#back-search-button:hover {
+  background-color: #dceaff;
+}
+
+/* Results summary */
+
+#results-summary {
+  font-size: 13px;
+  color: #64748b;
+  margin: 16px 0;
+}
+
+/* Crossing results container */
+
+#crossing-results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Individual satellite cards */
+
+.crossing-card {
+  padding: 14px;
+  background-color: #f4f7fb;
+  border: 1px solid #d4deeb;
+  border-radius: 10px;
+  transition: border-color 0.2s ease;
+}
+
+.crossing-card:hover {
+  border-color: #1473e6;
+}
+
+.crossing-card[open] {
+  background-color: #ffffff;
+  border-color: #1473e6;
+  box-shadow: 0 3px 10px rgba(20, 115, 230, 0.08);
+}
+
+/* Satellite card heading */
+
+.crossing-card summary {
+  cursor: pointer;
+  color: #071b3a;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.crossing-card summary:hover {
+  color: #1473e6;
+}
+
+.crossing-card summary small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Crossing information rows */
+
+.crossing-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid #dce4ef;
+}
+
+.crossing-detail:last-child {
+  border-bottom: none;
+}
+
+.crossing-detail span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.crossing-detail strong {
+  font-size: 13px;
+  color: #071b3a;
+}
+
 /* ==================================
    RESPONSIVE LAYOUT
 ================================== */
@@ -391,4 +849,321 @@
   color: #718096;
   font-size: 11px;
   white-space: nowrap;
+}
+
+
+/* Empty prediction results */
+
+.no-crossings {
+  margin-top: 24px;
+  padding: 24px 16px;
+  background-color: #f4f7fb;
+  border: 1px solid #d4deeb;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.no-crossings h3 {
+  margin: 0 0 12px;
+  color: #071b3a;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.no-crossings p {
+  margin: 0;
+  color: #45658e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ==================================
+   SATELLITE TRAJECTORY BUTTON
+================================== */
+
+.view-path-button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid #1473e6;
+  border-radius: 8px;
+  background-color: #1473e6;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.view-path-button:hover {
+  background-color: #0d5fc2;
+  border-color: #0d5fc2;
+}
+
+.view-path-button.active {
+  background-color: #e0f7fa;
+  color: #007c91;
+  border-color: #00bcd4;
+}
+
+.view-path-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ==================================
+   CROSSING EVENT MARKERS
+================================== */
+
+.crossing-marker {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-sizing: border-box;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Entry point */
+
+.marker-entry {
+  background-color: #16a34a;
+}
+
+/* Closest approach */
+
+.marker-closest {
+  background-color: #facc15;
+  width: 19px;
+  height: 19px;
+}
+
+/* Exit point */
+
+.marker-exit {
+  background-color: #ea580c;
+}
+
+/* Marker interaction */
+
+.crossing-marker:hover,
+.crossing-marker:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.55);
+}
+
+/* ==================================
+   CROSSING MARKER TOOLTIPS
+================================== */
+
+.crossing-marker-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 175px;
+  padding: 12px 16px;
+  border: 1px solid #d4deeb;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  font-family: inherit;
+  text-align: left;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.crossing-marker-tooltip strong {
+  color: #071b3a;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.crossing-marker-tooltip span {
+  color: #45658e;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Display tooltip on hover */
+
+.crossing-marker:hover .crossing-marker-tooltip,
+.crossing-marker:focus-visible .crossing-marker-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Tooltip accent colors */
+
+.marker-entry .crossing-marker-tooltip {
+  border-top: 4px solid #16a34a;
+}
+
+.marker-closest .crossing-marker-tooltip {
+  border-top: 4px solid #facc15;
+}
+
+.marker-exit .crossing-marker-tooltip {
+  border-top: 4px solid #ea580c;
+}
+
+/* ==================================
+   GLOBE MAP LEGEND
+================================== */
+
+.map-legend {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 10;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 16px 20px;
+
+  background-color: rgba(7, 27, 58, 0.85);
+  backdrop-filter: blur(8px);
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.map-legend[hidden] {
+  display: none;
+}
+
+.map-legend h3 {
+  margin: 0 0 3px;
+  padding-bottom: 9px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Circular geographic markers */
+
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid white;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.legend-entry {
+  background-color: #16a34a;
+}
+
+.legend-closest {
+  background-color: #facc15;
+}
+
+.legend-exit {
+  background-color: #ea580c;
+}
+
+.legend-location {
+  background-color: #ef4444;
+}
+
+/* Satellite trajectory */
+
+.legend-line {
+  width: 16px;
+  height: 4px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.legend-trajectory {
+  background-color: #003B8E;
+  outline: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+/* Geographic search radius */
+
+.legend-area {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #a78bfa;
+  background-color: rgba(109, 40, 217, 0.45);
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+
+/* ==================================
+   CROSSING RESULTS SORTING
+================================== */
+
+.crossing-sort-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.crossing-sort-container[hidden] {
+  display: none;
+}
+
+.crossing-sort-container label {
+  color: #45658e;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#crossing-sort {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d4deeb;
+  border-radius: 8px;
+  background-color: #f4f7fb;
+  color: #071b3a;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+#crossing-sort:focus {
+  outline: none;
+  border-color: #1473e6;
+  box-shadow: 0 0 0 3px rgba(20, 115, 230, 0.1);
 }

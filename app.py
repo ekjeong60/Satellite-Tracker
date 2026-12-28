@@ -1,14 +1,12 @@
-#import os
-#import time
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
 import math
-from satellite_be import get_current_active_satellites, load_satellites, search_satellite, get_lat_lon_alt, get_seconds_until_refresh, get_satellite_by_id
-from cross_point import find_crossings
-
+from satellite_be import get_current_active_satellites, search_satellite, get_lat_lon_alt, get_seconds_until_refresh, get_satellite_by_id
+from cross_point import find_crossings, generate_trajectory, generate_crossing_markers
+from datetime import datetime, timezone
+from satellite_cache import get_cached_positions
 
 web = Flask(__name__)
-CORS(web)
 
 def add_coordinates(satellites):
   results = []
@@ -51,10 +49,7 @@ def load_live_map():
 
 @web.route("/livemap/data")
 def get_live_map_data():
-  satellites = get_current_active_satellites()
-  satellites = add_coordinates(satellites)
-  print("Satellites loaded:", len(satellites))
-
+  satellites = get_cached_positions()
   return jsonify(satellites)
 
 
@@ -148,6 +143,15 @@ def get_crossings():
     return jsonify({
       "error": "Invalid NORAD ID"
     }), 400
+  # Restrict computationally expensive full-catalog searches
+  if norad_id is None and hours > 24:
+    return jsonify({
+        "error": (
+            "All Satellites predictions are limited "
+            "to 24 hours. Select a specific satellite "
+            "for longer predictions."
+        )
+    }), 400
 
   # Execute crossing prediction
   try:
@@ -160,5 +164,113 @@ def get_crossings():
     return jsonify({"error": str(e)}), 400
 
 
+@web.route("/trajectory")
+def get_trajectory():
+
+  # Retrieve request parameters
+  norad_id = request.args.get("norad_id", type=int)
+
+  entry_time = request.args.get("entry_time")
+  closest_time = request.args.get("closest_time")
+  exit_time = request.args.get("exit_time")
+
+  # Validate satellite identification
+  if norad_id is None or norad_id <= 0:
+    return jsonify({
+      "error": "A valid NORAD ID is required"
+    }), 400
+
+  # Validate required timestamp
+  if not closest_time:
+    return jsonify({
+      "error": "Closest approach time is required"
+    }), 400
+
+  # Require both entry and exit if either is provided
+  if (entry_time is None) != (exit_time is None):
+    return jsonify({
+      "error": "Both entry and exit times are required"
+    }), 400
+
+  # Convert ISO timestamps into UTC datetime objects
+  def parse_timestamp(timestamp):
+
+    parsed_time = datetime.fromisoformat(
+      timestamp.replace("Z", "+00:00")
+    )
+
+    if parsed_time.tzinfo is None:
+      raise ValueError
+
+    return parsed_time.astimezone(timezone.utc)
+
+  try:
+
+    closest_time = parse_timestamp(closest_time)
+
+    if entry_time is not None:
+
+      entry_time = parse_timestamp(entry_time)
+      exit_time = parse_timestamp(exit_time)
+
+      # Validate chronological order
+      if not entry_time <= closest_time <= exit_time:
+        return jsonify({
+          "error": "Invalid crossing time order"
+        }), 400
+
+  except (ValueError, OverflowError):
+
+    return jsonify({
+      "error": "Invalid timestamp format"
+    }), 400
+
+  # Retrieve satellite from MongoDB
+  satellite = get_satellite_by_id(norad_id)
+
+  if satellite is None:
+    return jsonify({
+      "error": "Satellite not found"
+    }), 404
+
+  try:
+
+    # Generate predicted ground track
+    trajectory = generate_trajectory(
+      satellite,
+      closest_time
+    )
+
+    # Generate crossing event coordinates
+    markers = None
+
+    if entry_time is not None:
+
+      markers = generate_crossing_markers(
+        satellite,
+        entry_time,
+        closest_time,
+        exit_time
+      )
+
+    # Return trajectory and crossing markers
+    return jsonify({
+      "name": satellite["name"],
+      "norad_id": norad_id,
+      "point_count": len(trajectory),
+      "trajectory": trajectory,
+      "markers": markers
+    })
+
+  except Exception:
+
+    web.logger.exception(
+      "Trajectory calculation failed"
+    )
+
+    return jsonify({
+      "error": "Unable to calculate trajectory"
+    }), 500
+
 if __name__ == "__main__":
-  web.run(debug=True)
+  web.run()

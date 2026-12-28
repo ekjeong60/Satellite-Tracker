@@ -3,7 +3,6 @@
 <head>
   <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='live_map.css') }}" rel="stylesheet">
-  <link href="https://fonts.google.com/" rel="stylesheet">
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -51,20 +50,65 @@
       </div>
     </header>
 
+    <!-- Map mode selection -->
+    <div class="map-mode-tabs">
+
+      <button
+        id="live-mode-button"
+        class="mode-button active"
+        type="button">
+        Live Map
+      </button>
+
+      <button
+        id="crossing-mode-button"
+        class="mode-button"
+        type="button">
+        Crossing Prediction
+      </button>
+
+    </div>
     <section class="map-layout">
       <div class="map-panel">
-        <div
-          id="satellite-map"
-          aria-label="Interactive 3D globe showing active satellites"
-        ></div>
+        <!-- Satellite crossing map legend -->
+        <div id="crossing-legend" class="map-legend" hidden>
+          <h3>MAP LEGEND</h3>
+          <div class="legend-item">
+            <span class="legend-dot legend-entry"></span>
+            Entry Point
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot legend-closest"></span>
+            Closest Approach
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot legend-exit"></span>
+            Exit Point
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot legend-location"></span>
+            Selected Location
+          </div>
+          <div class="legend-item">
+            <span class="legend-line legend-trajectory"></span>
+            Satellite Path
+          </div>
+          <div class="legend-item">
+            <span class="legend-area"></span>
+            Search Radius
+          </div>
+        </div>
+
+        <div id="satellite-map" aria-label="Interactive 3D globe showing active satellites"></div>
+        <div id="map-attribution" hidden>
+        © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
+          OpenStreetMap contributors
+          </a>
+        </div>
       </div>
 
       <aside class="map-side-panel">
-        <section
-          id="selected-satellite"
-          class="selected-card"
-          aria-live="polite"
-        >
+        <section id="selected-satellite" class="selected-card" aria-live="polite">
           <p class="section-label">SELECTED SATELLITE</p>
           <h2 id="selected-name">Click a satellite</h2>
           <dl class="satellite-data">
@@ -89,14 +133,211 @@
             </div>
           </dl>
         </section>
-      </aside>
-    </section>
-  </main>
+
+        <!-- Crossing prediction sidebar -->
+        <section id="crossing-panel" class="selected-card" hidden>
+          <!-- Prediction settings view -->
+          <div id="prediction-settings-panel">
+            <p class="section-label">CROSSING PREDICTION</p>
+            <h2>Select a Location</h2>
+
+          <!-- Location selection -->
+          <div class="crossing-inputs">
+
+            <!-- Side-by-side coordinate inputs -->
+            <div class="coordinate-row">
+
+              <div class="coordinate-field">
+
+                <label for="crossing-latitude">Latitude</label>
+
+                <input
+                  id="crossing-latitude"
+                  type="number"
+                  min="-90"
+                  max="90"
+                  step="any"
+                  placeholder="Latitude"
+                >
+
+              </div>
+
+              <div class="coordinate-field">
+
+                <label for="crossing-longitude">Longitude</label>
+
+                <input
+                  id="crossing-longitude"
+                  type="number"
+                  min="-180"
+                  max="180"
+                  step="any"
+                  placeholder="Longitude"
+                >
+
+              </div>
+
+            </div>
+
+            <button id="set-location-button" type="button">
+              Set Location
+            </button>
+
+            <p id="location-error" hidden></p>
+
+            <!-- Address search -->
+            <label for="address-input">Address</label>
+
+            <input
+              id="address-input"
+              type="search"
+              placeholder="City, address, or landmark"
+              autocomplete="off"
+            >
+
+            <button id="address-search-button" type="button">
+              Search Location
+            </button>
+
+            <div id="address-results"></div>
+
+            <small>
+              © <a href="https://www.openstreetmap.org/copyright"
+                  target="_blank"
+                  rel="noopener">
+                OpenStreetMap contributors
+              </a>
+            </small>
+
+          </div>
+
+          <p class="location-hint">
+            Or double-click anywhere on the globe.
+          </p>
+
+          <!-- Prediction settings -->
+          <div class="crossing-inputs prediction-settings">
+
+            <p class="section-label">PREDICTION SETTINGS</p>
+
+            <!-- Search radius -->
+            <label for="crossing-radius">Search Radius (km)</label>
+
+            <input
+              id="crossing-radius"
+              type="number"
+              min="1"
+              max="1000"
+              step="any"
+              value="25"
+              required
+            >
+
+            <!-- Prediction window -->
+            <label for="crossing-hours">
+              Prediction Window (hours)
+            </label>
+
+            <input
+              id="crossing-hours"
+              type="number"
+              min="1"
+              max="1000"
+              value="24"
+              required
+            >
+
+            <!-- Minimum elevation -->
+            <label for="crossing-elevation">
+              Minimum Elevation (°)
+            </label>
+
+            <input
+              id="crossing-elevation"
+              type="number"
+              min="0"
+              max="90"
+              step="any"
+              value="10"
+              required
+            >
+
+            <!-- Satellite selection -->
+            <label for="satellite-selection">
+              Satellite Selection
+            </label>
+
+            <select id="satellite-selection">
+              <option value="specific">Specific Satellite</option>
+              <option value="all">All Satellites</option>
+            </select>
+
+            <!-- NORAD identification -->
+            <div id="norad-container" class="crossing-inputs">
+
+              <label for="crossing-norad">NORAD ID</label>
+
+              <input
+                id="crossing-norad"
+                type="number"
+                min="1"
+                value="25544"
+                required
+              >
+
+            </div>
+
+            <!-- Maximum results -->
+            <label for="crossing-limit">Maximum Results</label>
+
+            <select id="crossing-limit">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="all">All</option>
+            </select>
+
+            <button id="predict-button" type="button">
+              Predict Crossings
+            </button>
+            <p id="prediction-status" aria-live="polite"></p>
+          </div>
+        </div>
+        <!-- End prediction settings panel -->
+        <!-- Prediction results panel -->
+        <div id="prediction-results-panel" hidden>
+          <button id="back-search-button" type="button">
+            ← Back to Search
+          </button>
+          <p class="section-label">PREDICTION RESULTS</p>
+          <h2>Upcoming Crossings</h2>
+          <p id="results-summary"></p>
+          <!-- Crossing result sorting -->
+          <div class="crossing-sort-container" hidden>
+            <label for="crossing-sort">Sort By</label>
+            <select id="crossing-sort">
+              <option value="entry_time">Earliest Crossing</option>
+              <option value="minimum_distance">Closest Distance</option>
+              <option value="maximum_elevation">Highest Elevation</option>
+              <option value="duration_seconds">Longest Duration</option>
+            </select>
+          </div>
+                    <!-- Dynamically generated satellite cards -->
+          <div id="crossing-results"></div>
+        </div>
+      </section>
+    </aside>
+  </section>
+</main>
 
   <!-- 3D globe library -->
   <script src="https://unpkg.com/globe.gl@2.45.0/dist/globe.gl.min.js"></script>
 
   <!-- globe functionality -->
   <script src="{{ url_for('static', filename='live_map.js') }}"></script>
+  <!-- crossing prediction functionality -->
+  <script src="{{ url_for('static', filename='crossing.js') }}"></script>
 </body>
 </html>

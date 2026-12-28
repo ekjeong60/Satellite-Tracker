@@ -4,6 +4,22 @@ const searchResults = document.getElementById("map-search-results");
 
 let satellites = [];
 
+// Map mode management
+let currentMode = "live";
+
+// OpenStreetMap tile provider
+const streetMapTiles = (x, y, zoom) => {
+  return `https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`;
+};
+
+const liveModeButton = document.getElementById("live-mode-button");
+const crossingModeButton = document.getElementById("crossing-mode-button");
+
+const livePanel = document.getElementById("selected-satellite");
+const crossingPanel = document.getElementById("crossing-panel");
+
+const satelliteSearch = document.querySelector(".satellite-search-wrap");
+const mapTitle = document.querySelector(".map-header h1");
 /*
  * Create the globe.
  */
@@ -76,6 +92,20 @@ const globe = Globe()(document.getElementById("satellite-map"))
     selectSatellite(satellite);
   });
 
+  /*
+ * Globe camera configuration
+ */
+
+const globeControls = globe.controls();
+
+const globeRadius = globe.getGlobeRadius();
+
+// Preserve original zoom restriction
+const defaultMinDistance = globeControls.minDistance;
+
+// Preserve original camera clipping distance
+const defaultNear = globe.camera().near;
+
 /*
  * Load satellite data from Flask.
  */
@@ -98,7 +128,9 @@ async function loadSatellites() {
         );
       });
 
-    globe.pointsData(satellites);
+    if (currentMode === "live") {
+      globe.pointsData(satellites);
+    }
     resizeGlobe();
   } catch (error) {
     console.error("Satellite loading error:", error);
@@ -330,4 +362,91 @@ document.addEventListener("click", (event) => {
   }
 });
 
+
+/*
+ * Change globe imagery and zoom capabilities
+ * depending on the selected mode.
+ */
+
+function updateMapStyle(isLive) {
+  const camera = globe.camera();
+  document.getElementById("map-attribution").hidden = isLive;
+  if (isLive) {
+    // Disable street map tiles
+    globe.globeTileEngineUrl(null);
+    // Restore original zoom restrictions
+    globeControls.minDistance = defaultMinDistance;
+    camera.near = defaultNear;
+  } else {
+    // Enable dynamic geographic tiles
+    globe.globeTileEngineUrl(streetMapTiles);
+    // Allow closer surface navigation
+    globeControls.minDistance = globeRadius * 1.0005;
+    // Allow rendering closer to Earth's surface
+    camera.near = 0.001;
+  }
+  camera.updateProjectionMatrix();
+  globeControls.update();
+}
+
+/*
+ * Switch between live tracking and crossing prediction.
+ */
+function switchMode(mode) {
+  if (mode === currentMode) {
+    return;
+  }
+
+  currentMode = mode;
+
+  const isLive = currentMode === "live";
+
+  // Only display legend with an active crossing trajectory
+  crossingLegend.hidden = isLive || !activeTrajectory;
+
+  // Update globe imagery and camera settings
+  updateMapStyle(isLive);
+
+  // Update active button styling
+  liveModeButton.classList.toggle("active", isLive);
+  crossingModeButton.classList.toggle("active", !isLive);
+
+  // Switch sidebar content
+  livePanel.hidden = !isLive;
+  crossingPanel.hidden = isLive;
+
+  // Toggle satellite search
+  satelliteSearch.hidden = !isLive;
+
+  // Update page heading
+  mapTitle.textContent = isLive
+    ? "LIVE SATELLITE GLOBE"
+    : "SATELLITE CROSSING PREDICTION";
+
+  // Clear existing search suggestions
+  clearTimeout(searchTimer);
+  hideSearchResults();
+
+  // Remove or restore satellite markers
+  hoveredSatellite = null;
+  globe.pointsData(isLive ? satellites : []);
+  // Hide or restore crossing visualization
+  if (isLive) {
+    globe.htmlElementsData([]);
+    globe.pathsData([]);
+    globe.polygonsData([]);
+  } else if (selectedLocation) {
+    displayLocationMarker();
+    displaySearchRadius();
+  }
+}
+// Switch to live tracking
+liveModeButton.addEventListener("click", () => {
+  switchMode("live");
+});
+
+// Switch to crossing prediction
+crossingModeButton.addEventListener("click", () => {
+  switchMode("crossing");
+});
 loadSatellites();
