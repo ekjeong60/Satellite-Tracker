@@ -1,51 +1,96 @@
-# Satellite Tracker(Satellite Crossing Stll IP)
+# Satellite Tracker & Orbital Prediction
 
-Satellite Tracker is a Flask-based web application that tracks satellite positions, visualizes orbital data, and predicts when satellites will pass over user-selected geographic locations.
+[**Live Website**](https://16.58.217.96/)
 
-The application retrieves orbital data from **CelesTrak** and stores it in a **MongoDB NoSQL database**, utilizing a two-hour caching mechanism to reduce redundant external API requests. Using Skyfield’s **SGP4 orbital propagation model**, the application calculates satellite positions and displays them on an interactive 3D globe.
+Satellite Tracker is a full-stack web application that tracks over **17,000 active satellites**, visualizes their positions on an interactive 3D globe, and predicts when satellites will pass over user-selected geographic locations.
+
+The application retrieves orbital data from **CelesTrak**, stores it in **MongoDB**, and uses **SGP4 orbital propagation** to calculate satellite positions and predict future trajectories.
 
 ## Features
 
-### Interactive Satellite Tracking
+### Dashboard
+
+- View an overview of satellite tracking information.
+- Search for individual satellites.
+- Monitor the time remaining until the next orbital data refresh.
+
+### Satellite Directory
+
+- Browse over 17,000 active satellites.
+- Search by satellite name or NORAD ID.
+- View orbital information, including altitude, inclination, latitude, longitude, and mean motion.
+- Browse satellite records through infinite scrolling.
+
+### Interactive Live Map
 
 - Visualize satellite positions on an interactive 3D globe.
+- Rotate and zoom into geographic locations.
 - Search for satellites by name or NORAD ID.
-- View satellite information, including latitude, longitude, altitude, inclination, and mean motion.
-- Browse satellite records through database-level pagination and infinite scrolling.
+- Select individual satellites to view their current position and altitude.
 
 ### Satellite Crossing Prediction
 
-The crossing prediction feature allows users to determine which satellites will pass over a selected geographic area and when. Users can select a point on an interactive map and customize the following parameters:
+- Select a location by double-clicking the globe, entering coordinates, or searching an address.
+- Customize the search radius, prediction window, and minimum elevation.
+- Predict crossings for a specific satellite or the entire satellite catalog.
+- Customize the number of displayed results.
+- Visualize predicted satellite trajectories and crossing locations.
 
-- **Search Radius:** Maximum ground-track distance from the selected location.
-- **Prediction Window:** How far into the future to search for satellite crossings.
-- **Minimum Elevation:** Minimum angle above the observer's horizon required for a qualifying pass.
+Each predicted crossing provides:
 
-Using Skyfield’s SGP4 orbital propagation model, the application predicts future satellite positions and converts them into geographic ground-track coordinates. NumPy vectorization enables efficient processing of multiple timestamps, while the Haversine formula calculates the surface distance between each predicted ground-track position and the selected location.
+- Satellite name and NORAD ID
+- Entry and exit times
+- Time of closest approach
+- Duration within the selected radius
+- Minimum ground-track distance
+- Maximum elevation
+- Interactive trajectory visualization
 
-Qualifying crossings are returned with their predicted entry and exit times, closest approach distance, and maximum elevation. This functionality supports location-based satellite discovery, observation planning, and orbital path analysis.
+## Performance and Optimization
 
-### Data Management and Optimization
-
-- Retrieve and parse Two-Line Element (TLE) orbital data from CelesTrak.
-- Store and update satellite records in MongoDB using unique NORAD identifiers.
-- Implement two-hour data caching to minimize redundant API requests.
-- Utilize database indexing and pagination to improve retrieval performance.
-- Implement debounced search requests to reduce unnecessary database queries.
-- Use NumPy vectorization to optimize orbital predictions and geographic distance calculations.
+- Implemented vectorized Haversine calculations, adaptive detection buffers, and coarse-to-fine time sampling to improve prediction efficiency.
+- Reduced prediction execution time by **33%** compared with brute-force calculations in local benchmarks.
+- Reduced live map API response latency by **94%**, from 2.8 seconds to 163 milliseconds through multi-level caching in local benchmarks.
+- Implemented MongoDB bulk updates and automatic cache invalidation.
+- Configured orbital data to refresh on request after two hours and satellite position caching for 60 seconds.
 
 ## Technologies Used
 
-| Technology | Purpose |
-|------------|---------|
-| Python | Backend development and computational logic |
-| Flask | Web server, routing, and REST API endpoints |
-| MongoDB | NoSQL database storage and caching |
-| PyMongo | MongoDB integration |
-| Skyfield | Astronomical calculations and coordinate transformations |
-| SGP4 | Satellite orbital propagation |
-| NumPy | Vectorized numerical computations |
-| CelesTrak | Satellite orbital data retrieval |
-| Globe.gl | Interactive 3D Earth visualization |
-| JavaScript | Frontend functionality and asynchronous requests |
-| HTML & CSS | User interface structure and styling |
+| Category | Technologies |
+|---|---|
+| Frontend | HTML, CSS, JavaScript, Globe.gl |
+| Backend | Python, Flask, REST APIs |
+| Database | MongoDB Atlas, PyMongo |
+| Orbital Calculations | Skyfield, SGP4, NumPy |
+| Testing | Pytest |
+| Cloud & Deployment | Docker, AWS EC2, Gunicorn, Nginx |
+| Security | HTTPS, Let's Encrypt, Certbot |
+| External Data | CelesTrak, OpenStreetMap, Photon |
+
+## Testing
+
+- Unit testing for distance calculations, ground speed, and crossing detection.
+- Integration testing for satellite crossing predictions.
+- API endpoint testing and input validation.
+- Performance benchmarking against brute-force calculations.
+- Scalability, memory consumption, and caching benchmarks.
+
+## Deployment
+
+The application is containerized using Docker and deployed on AWS EC2 using Gunicorn as the application server and Nginx as a reverse proxy.
+
+HTTPS encryption is provided through Let's Encrypt with automated certificate renewal using Certbot.
+
+## Data Sources
+
+- [CelesTrak](https://celestrak.org/) – Satellite orbital data
+- [OpenStreetMap](https://www.openstreetmap.org/) – Geographic map data
+- [Photon](https://photon.komoot.io/) – Address and location search
+
+## Author
+
+**Ethan Jeong**  
+University of Maryland, College Park  
+Computer Science | Cybersecurity
+
+[GitHub](https://github.com/ekjeong60) | [LinkedIn](https://www.linkedin.com/in/ethan-jeong-02a8392b8/)
