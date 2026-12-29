@@ -106,6 +106,13 @@ const defaultMinDistance = globeControls.minDistance;
 // Preserve original camera clipping distance
 const defaultNear = globe.camera().near;
 
+// Set initial globe camera distance
+globe.pointOfView({
+  lat: 25,
+  lng: -40,
+  altitude: 1.8
+}, 0);
+
 /*
  * Load satellite data from Flask.
  */
@@ -340,7 +347,14 @@ searchInput.addEventListener("keydown", (event) => {
   }
 });
 
-window.addEventListener("resize", resizeGlobe);
+// Automatically resize the globe when its container changes
+const globeResizeObserver = new ResizeObserver(() => {
+  resizeGlobe();
+});
+
+globeResizeObserver.observe(
+  document.getElementById("satellite-map")
+);
 
 let searchTimer;
 

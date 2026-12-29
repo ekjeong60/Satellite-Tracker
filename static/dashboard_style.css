@@ -101,3 +101,72 @@
 .suggestion-item:hover {
   background: #f3f4f6;
 }
+
+/* ==================================
+   RESPONSIVE DESKTOP DASHBOARD
+================================== */
+
+@media (min-width: 1200px) {
+
+  .dashboard {
+    display: grid;
+    grid-template-rows: auto auto minmax(420px, 1fr);
+    height: 100dvh;
+    padding: 40px;
+  }
+
+  .topbar h1 {
+    font-size: 44px;
+  }
+
+  .stats {
+    gap: 24px;
+    margin: 35px 0;
+  }
+
+  .card {
+    padding: 30px;
+    font-size: 16px;
+  }
+
+  .card strong {
+    margin-top: 14px;
+    font-size: 34px;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .panel {
+    display: grid;
+    grid-template-rows: auto repeat(5, minmax(54px, 1fr));
+    padding: 32px;
+  }
+
+  .panel h3 {
+    margin: 0 0 20px;
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .panel p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    padding: 0 10px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .panel p span {
+    color: #071b3a;
+    font-size: 20px;
+    font-weight: 700;
+  }
+}

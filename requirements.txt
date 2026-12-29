@@ -1,0 +1,9 @@
+Flask
+Flask-Cors
+pymongo
+python-dotenv
+requests
+numpy
+skyfield
+sgp4
+gunicorn
